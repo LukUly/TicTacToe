@@ -1,0 +1,122 @@
+# ===== PyCharm / IntelliJ IDEA =====
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+atlassian-ide-plugin.xml
+cmake-build-*/
+misc.xml
+modules.xml
+workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+.idea/**/contentModel.xml
+.idea/**/dataSources/
+.idea/**/dataSources.ids
+.idea/**/dataSources.local.xml
+.idea/**/sqlDataSources.xml
+.idea/**/dynamic.xml
+.idea/**/uiDesigner.xml
+.idea/**/gradle.xml
+.idea/**/libraries
+.idea/**/workspace.xml
+.idea/**/dictionaries/
+.idea/httpRequests/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ===== Virtual environments =====
+.venv/
+venv/
+ENV/
+env/
+.python-version
+Pipfile.lock
+
+# ===== Testing / coverage =====
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+htmlcov/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.pyre/
+
+# ===== Jupyter Notebook =====
+.ipynb_checkpoints/
+
+# ===== Django =====
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+
+# ===== Flask =====
+instance/
+.webassets-cache
+
+# ===== Scrapy =====
+.scrapy
+
+# ===== Sphinx =====
+docs/_build/
+
+# ===== PyBuilder =====
+target/
+
+# ===== Environments / secrets =====
+.env
+.env.*
+!.env.example
+*.env.local
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# ===== Editors =====
+.vscode/
+*.sublime-project
+*.sublime-workspace
