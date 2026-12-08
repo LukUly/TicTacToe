@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крестики-нолики</title>
+    <!-- Пустая встроенная иконка не создаёт лишний запрос /favicon.ico. -->
+    <link rel="icon" href="data:,">
+
+    <!--
+        Flask по умолчанию ищет статические файлы в папке static.
+        url_for('static', ...) сам создаёт правильный адрес:
+        /static/css/style.css.
+
+        Внешний CSS лучше встроенного <style>: шаблон отвечает только за
+        структуру, стили не дублируются, их удобнее проверять и изменять,
+        а браузер может кэшировать один CSS-файл для всех страниц проекта.
+    -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <main class="game">
+        <h1>Крестики-нолики</h1>
+
+        <div class="score" aria-label="Общий счёт">
+            <span class="score__item score-x">Победы X: <strong>{{ score_x }}</strong></span>
+            <span class="score__item score-o">Победы 0: <strong>{{ score_0 }}</strong></span>
+            <span class="score__item">Ничьи: <strong>{{ score_draw }}</strong></span>
+        </div>
+
+        <!-- role="status" помогает экранному диктору объявить смену хода. -->
+        <div class="status" role="status" aria-live="polite">
+            {% if winner == 'draw' %}
+                Ничья!
+            {% elif winner %}
+                Победил {{ winner }}!
+            {% else %}
+                Сейчас ход: {{ player }}
+            {% endif %}
+        </div>
+
+        <div class="board" aria-label="Игровое поле три на три">
+            {% for i in range(9) %}
+                <div class="cell
+                    {%- if board[i] == ' ' and not winner %} cell--playable{% endif %}
+                    {%- if board[i] != ' ' %} cell--{{ board[i] }}{% endif %}
+                    {%- if i in winning_cells %} cell--winner{% endif %}">
+
+                    {% if board[i] != ' ' %}
+                        <!--
+                            mark--new получает только последний поставленный символ.
+                            Поэтому при следующем ходе старые символы не «выпрыгивают»
+                            повторно после перезагрузки страницы.
+                        -->
+                        <span class="mark{% if i == last_move %} mark--new{% endif %}">
+                            {{- board[i] -}}
+                        </span>
+                    {% elif not winner %}
+                        <form method="POST" action="{{ url_for('move') }}">
+                            <button
+                                class="cell__button"
+                                type="submit"
+                                name="cell"
+                                value="{{ i }}"
+                                aria-label="Поставить {{ player }} в клетку {{ i + 1 }}">
+                            </button>
+                        </form>
+                    {% else %}
+                        <!-- После конца партии пустые клетки больше не выглядят кнопками. -->
+                        <span class="cell__empty" aria-hidden="true"></span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="actions">
+            <!-- Маршруты и переходы по ссылкам оставлены как в исходном коде ученика. -->
+            <a href="{{ url_for('reset') }}" class="action-button action-button--primary">
+                Новая партия
+            </a>
+
+            <a href="{{ url_for('reset_score') }}" class="action-button">
+                Сбросить счёт
+            </a>
+        </div>
+    </main>
+</body>
+</html>
