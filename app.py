@@ -1,6 +1,8 @@
 from flask import Flask, render_template, session, request, redirect, url_for
 import secrets
 
+from game import Game
+from score import Score
 
 app = Flask(__name__)
 # Секретный ключ нужен Flask для подписи сессионных cookie.
@@ -12,64 +14,44 @@ app.secret_key = secrets.token_hex(16)
 # 0 1 2
 # 3 4 5
 # 6 7 8
-win_comb = [
-    (0, 1, 2),
-    (1, 4, 7),
-    (0, 4, 8),
-    (0, 3, 6),
-    (2, 5, 8),
-    (2, 4, 6),
-    (3, 4, 5),
-    (6, 7, 8)
-    ]
 
+def read_game_for_session(saved):
+    if 'board' not in saved:
+        return Game()
 
-def check_winner(board):
-    # Последовательно проверяем каждую из восьми комбинаций.
-    for a, b, c in win_comb:
-        # Запись a == b == c в Python означает a == b and b == c.
-        # Дополнительная проверка != ' ' не даёт считать три пустые клетки победой.
-        if board[a] == board[b] == board[c] and board[a] != ' ':
-            # Возвращаем 'X' или '0' - символ, заполнивший победную линию.
-            return board[a]
+    score = Score(
+        score_x=saved.get('score_x', 0),
+        score_0=saved.get('score_0', 0),
+        score_draw=saved.get('score_draw', 0)
+    )
 
-    # None означает, что победной линии пока нет.
-    return None
+    game = Game()
+    game.score = Score(
+        score_x=saved.get('score_x', 0),
+        score_0=saved.get('score_0', 0),
+        score_draw=saved.get('score_draw', 0)
+    )
 
+    game.board = saved['board'].copy()
+    game.winner = saved['winner']
+    game.player = saved['player']
+    game.last_move = saved['last_move']
 
 @app.route('/')
 def index():
-    # При первом открытии страницы создаём начальное состояние игры.
-    # При следующих посещениях условие False, поэтому текущая партия не сбрасывается.
-    if 'board' not in session:
-        session['board'] = [' '] * 9  # Девять пустых клеток игрового поля.
-        session['player'] = 'X'       # Первым всегда ходит игрок X.
-        session['winner'] = None      # В начале партии победителя ещё нет.
-        session['last_move'] = None   # До первого хода анимировать нечего.
-        session['score_x'] = 0
-        session['score_0'] = 0
-        session['score_draw'] = 0
-
-    # Этот небольшой блок нужен только для CSS-подсветки победных клеток.
-    # Он ничего не меняет в игре: победитель по-прежнему определяется в move()
-    # исходной функцией ученика check_winner().
-    winning_cells = []
-    for a, b, c in win_comb:
-        if session['board'][a] == session['board'][b] == session['board'][c] == session['winner']:
-            winning_cells = [a, b, c]
-            break
+    game = read_game_for_session(session)
 
     # Передаём данные сессии в HTML-шаблон templates/index.html.
     return render_template(
         'index.html',
-        board=session['board'],
-        player=session['player'],
-        winner=session['winner'],
-        winning_cells=winning_cells,
-        last_move=session['last_move'],
-        score_x=session['score_x'],
-        score_0=session['score_0'],
-        score_draw=session['score_draw']
+        board=game.board,
+        player=game.player,
+        winner=game.winner,
+        winning_cells=game.winning_cells(),
+        last_move=game.last_move,
+        score_x=game.score.score_x,
+        score_0=game.score.score_0,
+        score_draw=game.score.score_draw
     )
 
 
