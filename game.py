@@ -42,6 +42,7 @@ class Game:
         self.board = [" "] * 9
         self.player = "X"
         self.winner = None
+        self.last_move = None
 
     def winning_cells(self):
         # Последовательно проверяем каждую из восьми комбинаций.
